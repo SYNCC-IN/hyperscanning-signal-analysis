@@ -354,6 +354,9 @@ def fig06():
         save(fig, "fig06_calibration")
 
 
+DESIGN_NAME = {"A": "one-group design", "B": "two-group design"}   # S4 designs (manuscript names)
+
+
 def fig07():
     s4 = comparison("S_04_summary.csv")
     s4b = comparison("S_04b_summary.csv")
@@ -363,8 +366,8 @@ def fig07():
         fig = plt.figure(figsize=(FULL_W, 7.6))
         gs = fig.add_gridspec(3, 1, hspace=0.62, left=0.08, right=0.98, top=0.95, bottom=0.07, height_ratios=[1, 1, 1])
         row1 = gs[0].subgridspec(1, 4, wspace=0.35)
-        for b, (design, ns, title) in enumerate([("A", (10, 25, 50), "design A, one group"),
-                                                ("B", (25, 50), "design B, group contrast")]):
+        for b, (design, ns, title) in enumerate([("A", (10, 25, 50), "one-group design"),
+                                                ("B", (25, 50), "two-group design")]):
             for e, est in enumerate(EST):
                 ax = fig.add_subplot(row1[2 * b + e]); ax.axhline(0.8, color="0.6", lw=0.5, ls=":")
                 for k, n in enumerate(ns):
@@ -388,7 +391,7 @@ def fig07():
                 sub = s4[(s4.design == design) & (s4.seg_s == 60) & s4.n_dyads.isin(ns) & (s4.gain > 0)]
                 ax.errorbar(sub[f"power {est}"], sub[f"power_maxT {est}"], yerr=wilson_err(sub[f"power_maxT {est}"], n_rep),
                             fmt=mk, ms=3, lw=0.5, color=EST_COL[est], mfc=EST_COL[est] if design == "A" else "white", mew=0.7,
-                            label=f"{est}, design {design}")
+                            label=f"{est}, {DESIGN_NAME[design]}")
         ax.set_xlim(-0.02, 1.02); ax.set_ylim(-0.02, 1.02); ax.set_aspect("equal")
         ax.set_xlabel("power per edge"); ax.set_ylabel("power after max-T (8 edges)"); ax.set_title("max-T correction, 60 s")
         ax.legend(fontsize=5.5, loc="upper left"); panel(ax, "C", x=-0.3)
@@ -1201,10 +1204,10 @@ def figS4():
 
 
 def figS12():
-    """S13 film-contrast tests: A null rates of A/B/C (a, h, b, k), B power (f, e), C renull + ss_hyp group terms in b, f."""
+    """S13 film-contrast tests: A null rates of sign-flip / re-pairing / resampled sign-flip (a, h, b, k), B power (f, e), C renull + ss_hyp group terms in b, f."""
     film = comparison("S_13_S_13_film_tests.csv")
     group = comparison("S_13_S_13_group_bf.csv")
-    methods = [("A", "#e7298a", r"A: sign flip $\Delta$"), ("B", "#1b9e77", r"B: re-pairing $V$"), ("C", "#7570b3", "C: bootstrap offset")]
+    methods = [("A", "#e7298a", r"sign-flip $\Delta$"), ("B", "#1b9e77", r"re-pairing $V$"), ("C", "#7570b3", "resampled sign-flip")]
     terms = [("per-edge max-T", "film contrast", "film c."), ("omnibus", "F", "F"), ("omnibus", "FxE", "F×E")]
     with plt.rc_context(PUB):
         fig = plt.figure(figsize=(FULL_W, 6.4))
